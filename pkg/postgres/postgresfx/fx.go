@@ -6,12 +6,13 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/raf555/scraper/pkg/postgres"
 	"github.com/raf555/salome/config/v1"
+	"go.opentelemetry.io/otel/metric"
 	"go.uber.org/fx"
 )
 
 const listenerHandlersGroup = `group:"postgres.listener_handlers"`
 
-// Module provides *pgxpool.Pool.
+// Module provides *postgres.DB, whose metrics label this database "main", and the *pgxpool.Pool under it.
 var Module = fx.Module(
 	"postgres",
 	fx.Provide(config.LoadConfigTo[postgres.Config], fx.Private),
@@ -22,6 +23,11 @@ var Module = fx.Module(
 				p.Close()
 			}),
 		),
+	),
+	fx.Provide(
+		func(pool *pgxpool.Pool, mp metric.MeterProvider) (*postgres.DB, error) {
+			return postgres.New(pool, mp, "main")
+		},
 	),
 )
 

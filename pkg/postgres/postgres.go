@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/multitracer"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/tracelog"
+	"github.com/raf555/scraper/pkg/pod"
 )
 
 type Config struct {
@@ -27,6 +28,10 @@ func NewPool(ctx context.Context, cfg Config, logger *slog.Logger) (*pgxpool.Poo
 	pgCfg, err := pgxpool.ParseConfig(cfg.URI)
 	if err != nil {
 		return nil, fmt.Errorf("parsing postgres uri: %w", err)
+	}
+	// pg_stat_activity then shows which workload holds each connection. An application_name in the URI wins.
+	if _, ok := pgCfg.ConnConfig.RuntimeParams["application_name"]; !ok {
+		pgCfg.ConnConfig.RuntimeParams["application_name"] = pod.ContainerName()
 	}
 
 	pgCfg.ConnConfig.Tracer = multitracer.New(
