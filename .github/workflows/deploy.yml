@@ -7,13 +7,14 @@ on:
 
 jobs:
   build:
-    uses: raf555/actions/.github/workflows/build-ghcr.yaml@v1.5
+    uses: raf555/actions/.github/workflows/build-ghcr.yaml@v1.7
     permissions:
       contents: read
       packages: write
     with:
       image_name: "scraper"
       tag: ${{ github.ref_name }}
+      go_main: ./cmd/scraper
     secrets: inherit
 
   deploy:
